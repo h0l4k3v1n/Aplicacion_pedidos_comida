@@ -1,0 +1,112 @@
+<div class="order-tracking-container">
+  <app-sidebar
+    [isOpen]="sidebarOpen"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-closed]="!sidebarOpen"
+    (toggleChange)="onSidebarToggle($event)"
+  >
+  </app-sidebar>
+  <div
+    class="sidebar-overlay"
+    [class.overlay-visible]="sidebarOpen"
+    (click)="toggleSidebar()"
+  ></div>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <div class="page-header mb-4">
+        <button
+          class="btn btn-outline-secondary d-lg-none mb-3 mobile-menu-btn"
+          (click)="toggleSidebar()"
+        >
+          ☰
+        </button>
+        <h1 class="page-title fw-bold mb-2">Seguimiento de Pedidos</h1>
+        <p class="page-subtitle text-muted">
+          Rastrea el estado de todos los pedidos en tiempo real
+        </p>
+      </div>
+      <div class="search-section">
+        <div class="search-header">
+          <h3 class="search-title">Buscar pedido</h3>
+        </div>
+        <div class="search-body">
+          <div class="search-input-container">
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="fas fa-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control search-input"
+                placeholder="Ingresa el número de pedido (ej: ORD-1234)"
+                [(ngModel)]="query"
+                (keyup.enter)="search()"
+                (input)="search()"
+              />
+              <button
+                class="btn btn-success search-btn"
+                type="button"
+                (click)="search()"
+              >
+                Buscar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="orders-section">
+        <div class="orders-header">
+          <h3 class="orders-title">Pedidos Activos</h3>
+        </div>
+        <div class="orders-grid">
+          <div
+            class="order-card"
+            *ngFor="let order of filtered; trackBy: trackByOrderId"
+            (click)="navigateToOrderDetail(order.id)"
+          >
+            <div class="order-header-row">
+              <h4 class="order-id">{{ order.numero_orden }}</h4>
+              <span class="status-badge" [class]="getStatusClass(order.estado)">
+                {{ order.estado }}
+              </span>
+            </div>
+            <div class="customer-info">
+              <p class="customer-name">{{ order.usuario.nombre }} {{ order.usuario.apellido }}</p>
+            </div>
+            <div class="order-details-list">
+              <div class="detail-row">
+                <i class="fas fa-map-marker-alt detail-icon"></i>
+                <span class="detail-text">Mesa: {{ order.mesa }}</span>
+              </div>
+              <div class="detail-row">
+                <i class="fas fa-clock detail-icon"></i>
+                <span class="detail-text"
+                  >Entrega: {{ order.fecha_entrega_programada | date : 'dd/MM/yyyy HH:mm' }}</span
+                >
+              </div>
+              <div class="detail-row">
+                <i class="fas fa-user detail-icon"></i>
+                <span class="detail-text">{{ order.usuario.telefono }}</span>
+              </div>
+            </div>
+            <div class="order-summary">
+              <div class="items-count">
+                <span>{{ order.items.length }} ítems</span>
+              </div>
+              <div class="total-price">
+                <span>${{ order.total }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="filtered.length === 0" class="empty-state">
+          <i class="fas fa-search empty-icon"></i>
+          <h4 class="empty-title">No se encontraron pedidos</h4>
+          <p class="empty-subtitle">
+            Intenta con un término de búsqueda diferente
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,159 @@
+<div class="payment-dialog-container">
+  <div class="dialog-header">
+    <div class="header-content">
+      <i class="fa-solid fa-credit-card header-icon"></i>
+      <div>
+        <h2 class="dialog-title">Pago con Tarjeta</h2>
+        <p class="dialog-subtitle">Monto a pagar: <strong>${{ data.amount | number:'1.2-2' }}</strong></p>
+      </div>
+    </div>
+    <button type="button" class="close-button" (click)="onCancel()" aria-label="Cerrar">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="cardForm" (ngSubmit)="onSubmit()">
+    <div class="dialog-body">
+      <!-- Test Cards Help Button -->
+      <div class="test-cards-info">
+        <button type="button" class="btn-test-cards" (click)="showTestCards()">
+          <i class="fa-solid fa-circle-info me-2"></i>
+          Ver Tarjetas de Prueba
+        </button>
+      </div>
+
+      <!-- Card Number -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fa-solid fa-credit-card me-2"></i>
+          Número de Tarjeta <span class="text-danger">*</span>
+        </label>
+        <div class="input-with-icon">
+          <input
+            type="text"
+            formControlName="cardNumber"
+            class="form-control"
+            placeholder="1234 5678 9012 3456"
+            maxlength="19"
+            (input)="formatCardNumber($event)"
+          />
+          <span class="card-brand" *ngIf="cardBrand">
+            <i class="fa-brands" [ngClass]="{
+              'fa-cc-visa': cardBrand === 'Visa',
+              'fa-cc-mastercard': cardBrand === 'Mastercard',
+              'fa-cc-amex': cardBrand === 'American Express'
+            }"></i>
+          </span>
+        </div>
+        <div class="form-error" *ngIf="cardForm.get('cardNumber')?.invalid && cardForm.get('cardNumber')?.touched">
+          Ingrese un número de tarjeta válido (16 dígitos)
+        </div>
+      </div>
+
+      <!-- Card Holder -->
+      <div class="form-group">
+        <label class="form-label">
+          <i class="fa-solid fa-user me-2"></i>
+          Titular de la Tarjeta <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          formControlName="cardHolder"
+          class="form-control"
+          placeholder="NOMBRE APELLIDO"
+          style="text-transform: uppercase"
+        />
+        <div class="form-error" *ngIf="cardForm.get('cardHolder')?.invalid && cardForm.get('cardHolder')?.touched">
+          Ingrese el nombre del titular (mínimo 3 caracteres)
+        </div>
+      </div>
+
+      <!-- Expiry and CVV Row -->
+      <div class="row g-3">
+        <div class="col-4">
+          <div class="form-group">
+            <label class="form-label">
+              Mes <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              formControlName="expiryMonth"
+              class="form-control"
+              placeholder="MM"
+              maxlength="2"
+            />
+            <div class="form-error" *ngIf="cardForm.get('expiryMonth')?.invalid && cardForm.get('expiryMonth')?.touched">
+              Mes inválido
+            </div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="form-group">
+            <label class="form-label">
+              Año <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              formControlName="expiryYear"
+              class="form-control"
+              placeholder="YYYY"
+              maxlength="4"
+            />
+            <div class="form-error" *ngIf="cardForm.get('expiryYear')?.invalid && cardForm.get('expiryYear')?.touched">
+              Año inválido
+            </div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="form-group">
+            <label class="form-label">
+              CVV <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              formControlName="cvv"
+              class="form-control"
+              placeholder="123"
+              maxlength="4"
+            />
+            <div class="form-error" *ngIf="cardForm.get('cvv')?.invalid && cardForm.get('cvv')?.touched">
+              CVV inválido
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Notice -->
+      <div class="security-notice">
+        <i class="fa-solid fa-lock me-2"></i>
+        <span>Tu información está protegida con encriptación SSL</span>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onCancel()"
+        [disabled]="loading"
+      >
+        <i class="fa-solid fa-xmark me-2"></i>
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="cardForm.invalid || loading"
+      >
+        <span *ngIf="!loading">
+          <i class="fa-solid fa-check me-2"></i>
+          Procesar Pago ${{ data.amount | number:'1.2-2' }}
+        </span>
+        <span *ngIf="loading">
+          <i class="fa-solid fa-spinner fa-spin me-2"></i>
+          Procesando...
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

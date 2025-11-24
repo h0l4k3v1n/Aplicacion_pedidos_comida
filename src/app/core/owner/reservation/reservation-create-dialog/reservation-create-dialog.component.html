@@ -1,0 +1,232 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2 class="dialog-title">
+      <i class="fa-solid fa-calendar-check me-2"></i>
+      {{ accion }} Reserva
+    </h2>
+    <button class="close-btn" (click)="onCancel()" type="button">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <form [formGroup]="reservationForm">
+    <div class="dialog-body">
+      <div class="section-title" *ngIf="key.length === 1 && isOwnerOrAdmin">
+        <i class="fa-solid fa-user me-2"></i>
+        Información del Cliente
+      </div>
+      <div class="row g-3" *ngIf="key.length === 1 && isOwnerOrAdmin">
+        <div class="col-md-12">
+          <label class="form-label required">Buscar Cliente</label>
+          <div class="autocomplete-wrapper position-relative">
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="searchText"
+              [ngModelOptions]="{standalone: true}"
+              (input)="onSearchChange()"
+              (focus)="showDropdown = true"
+              placeholder="Buscar por cédula, nombre o apellido..."
+              [class.is-invalid]="
+                reservationForm.get('usuario_id')?.invalid &&
+                reservationForm.get('usuario_id')?.touched
+              "
+            />
+            <i class="fa-solid fa-magnifying-glass position-absolute" style="right: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
+            <div
+              class="autocomplete-dropdown list-group position-absolute w-100 shadow-sm"
+              style="max-height: 250px; overflow-y: auto; z-index: 1000;"
+              *ngIf="showDropdown && filteredCustomers.length > 0"
+            >
+              <button
+                type="button"
+                class="list-group-item list-group-item-action d-flex align-items-center"
+                *ngFor="let cliente of filteredCustomers"
+                (click)="selectCustomer(cliente)"
+              >
+                <i class="fa-solid fa-user-circle me-2"></i>
+                <div>
+                  <div class="fw-bold">{{ cliente.nombre }} {{ cliente.apellido }}</div>
+                  <small class="text-muted">CI: {{ cliente.cedula }}</small>
+                </div>
+              </button>
+            </div>
+            <div
+              class="autocomplete-dropdown list-group position-absolute w-100 shadow-sm"
+              *ngIf="showDropdown && filteredCustomers.length === 0 && searchText"
+            >
+              <div class="list-group-item text-muted">
+                No se encontraron clientes
+              </div>
+            </div>
+          </div>
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              reservationForm.get('usuario_id')?.invalid &&
+              reservationForm.get('usuario_id')?.touched
+            "
+          >
+            Debe seleccionar un cliente
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required">Nombre de Contacto</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="nombre_contacto"
+            id="nombre_contacto"
+            readonly
+          />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required">Teléfono</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="telefono_contacto"
+            id="telefono_contacto"
+            placeholder="Ej: 0987654321"
+            readonly
+          />
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-control"
+            formControlName="email_contacto"
+            id="email_contacto"
+            readonly
+          />
+        </div>
+      </div>
+      <div class="section-title" [class.mt-4]="key.length === 1 && isOwnerOrAdmin">
+        <i class="fa-solid fa-calendar-days me-2"></i>
+        Detalles de la Reserva
+      </div>
+      <div class="row g-3">
+        <div [class]="key.length === 1 ? 'col-md-6' : 'col-md-4'">
+          <label class="form-label required">Fecha de Reserva</label>
+          <input
+            type="date"
+            class="form-control"
+            formControlName="fecha_reserva"
+            id="fecha_reserva"
+            [min]="minDate"
+            [class.is-invalid]="
+              reservationForm.get('fecha_reserva')?.invalid &&
+              reservationForm.get('fecha_reserva')?.touched
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              reservationForm.get('fecha_reserva')?.invalid &&
+              reservationForm.get('fecha_reserva')?.touched
+            "
+          >
+            La fecha es requerida
+          </div>
+        </div>
+        <div [class]="key.length === 1 ? 'col-md-6' : 'col-md-4'">
+          <label class="form-label required">Hora de Reserva</label>
+          <input
+            type="time"
+            class="form-control"
+            formControlName="hora_reserva"
+            id="hora_reserva"
+            [class.is-invalid]="
+              reservationForm.get('hora_reserva')?.invalid &&
+              reservationForm.get('hora_reserva')?.touched
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              reservationForm.get('hora_reserva')?.invalid &&
+              reservationForm.get('hora_reserva')?.touched
+            "
+          >
+            La hora es requerida
+          </div>
+        </div>
+        <div [class]="key.length === 1 ? 'col-md-6' : 'col-md-4'">
+          <label class="form-label required">Número de Personas</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="numero_personas"
+            id="numero_personas"
+            placeholder="Ej: 4"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/(\..*)\./g, '$1');"
+            [class.is-invalid]="
+              reservationForm.get('numero_personas')?.invalid &&
+              reservationForm.get('numero_personas')?.touched
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              reservationForm.get('numero_personas')?.invalid &&
+              reservationForm.get('numero_personas')?.touched
+            "
+          >
+            El número de personas es requerido
+          </div>
+        </div>
+        <div [class]="key.length === 1 ? 'col-md-6' : 'col-12'">
+          <label class="form-label required">Estado</label>
+          <select
+            class="form-select"
+            formControlName="estado"
+            id="estado"
+            [class.is-invalid]="
+              reservationForm.get('estado')?.invalid &&
+              reservationForm.get('estado')?.touched
+            "
+          >
+            <option value="" disabled>Seleccione un estado</option>
+            <option *ngFor="let estado of availableStates" [value]="estado.value">
+              {{ estado.label }}
+            </option>
+          </select>
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              reservationForm.get('estado')?.invalid &&
+              reservationForm.get('estado')?.touched
+            "
+          >
+            El estado es requerido
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i class="fa-solid me-2"></i>
+        Cerrar
+      </button>
+      <button
+        *ngIf="btn === 'Actualizar'"
+        type="button"
+        class="btn btn-primary"
+        (click)="updateReservation()"
+      >
+        <i class="fa-solid fa-check me-2"></i>
+        {{ btn }}
+      </button>
+      <button
+        *ngIf="btn !== 'Actualizar'"
+        type="button"
+        class="btn btn-primary"
+        (click)="saveReservation()"
+        [disabled]="reservationForm.invalid"
+      >
+        <i class="fa-solid fa-check me-2"></i>
+        {{ btn }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,133 @@
+<div class="category-list-container">
+  <app-sidebar
+    [isOpen]="sidebarOpen"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-closed]="!sidebarOpen"
+    (toggleChange)="onSidebarToggle($event)"
+  >
+  </app-sidebar>
+  <div
+    class="sidebar-overlay"
+    [class.overlay-visible]="sidebarOpen"
+    (click)="toggleSidebar()"
+  ></div>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <div class="page-header mb-4">
+        <button
+          class="btn btn-outline-secondary d-lg-none mb-3 mobile-menu-btn"
+          (click)="toggleSidebar()"
+        >
+          ☰
+        </button>
+        <h1 class="page-title fw-bold mb-2">Categorías</h1>
+        <p class="page-subtitle text-muted">Gestiona todas las categorías del menú</p>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-10 col-md-6 col-lg-4">
+          <div class="input-container">
+            <input
+              type="text"
+              class="input-field form-control"
+              (keyup)="applyFilter($event)"
+              placeholder="Buscar categoría..."
+            />
+            <span class="input-highlight"></span>
+          </div>
+        </div>
+        <div class="col-2 col-md-6 col-lg-8">
+          <div class="d-flex justify-content-md-end gap-2">
+            <button
+              class="btn btn-primary"
+              (click)="openCreateCategoryDialog()"
+            >
+              <i class="fa-solid fa-plus btn-icon"></i>
+              <span class="btn-text">Nueva Categoría</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="card-title mb-0 fw-semibold">Lista de Categorías</h5>
+        </div>
+        <div class="card-body p-0">
+          <h6
+            *ngIf="noResults"
+            class="text-center py-4 text-muted"
+          >
+            No hay categorías registradas
+          </h6>
+          <div class="table-responsive" *ngIf="!noResults">
+            <table
+              mat-table
+              [dataSource]="dataCategory"
+              class="w-100"
+            >
+              <ng-container matColumnDef="nombre">
+                <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-tag text-primary me-2"></i>
+                    <span class="fw-semibold">{{ element.nombre }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="descripcion">
+                <th mat-header-cell *matHeaderCellDef>Descripción</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.descripcion || 'Sin descripción' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                <td mat-cell *matCellDef="let element">
+                  <span
+                    class="badge"
+                    [class.bg-success]="element.activo"
+                    [class.bg-danger]="!element.activo"
+                  >
+                    {{ element.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                <td
+                  mat-cell
+                  *matCellDef="let element; let i = index"
+                  class="text-center"
+                >
+                  <a
+                    class="pointer mx-2"
+                    matTooltip="Editar"
+                    (click)="openEditDialog(element, element.id)"
+                    style="color: #1878b0"
+                  >
+                    <i class="fa-regular fa-pen-to-square"></i>
+                  </a>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </div>
+
+          <mat-paginator
+            *ngIf="!noResults"
+            [pageSizeOptions]="[5, 10, 25, 50]"
+            showFirstLastButtons
+            [ngStyle]="{ display: listCategory.length > 0 ? 'block' : 'none' }"
+            class="custom-paginator"
+          ></mat-paginator>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

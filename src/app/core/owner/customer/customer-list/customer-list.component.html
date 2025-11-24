@@ -1,0 +1,140 @@
+<div class="customer-list-container">
+  <app-sidebar
+    [isOpen]="sidebarOpen"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-closed]="!sidebarOpen"
+    (toggleChange)="onSidebarToggle($event)">
+  </app-sidebar>
+  <div
+    class="sidebar-overlay"
+    [class.overlay-visible]="sidebarOpen"
+    (click)="toggleSidebar()">
+  </div>
+
+  <main class="main-content">
+    <div class="content-wrapper">
+      <div class="page-header mb-4">
+        <button
+          class="btn btn-outline-secondary d-lg-none mb-3 mobile-menu-btn"
+          (click)="toggleSidebar()"
+        >
+          ☰
+        </button>
+        <h1 class="page-title fw-bold mb-2">Clientes</h1>
+        <p class="page-subtitle text-muted">Gestión de clientes del restaurante</p>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-10 col-md-6 col-lg-4">
+          <div class="input-container">
+            <input
+              [(ngModel)]="searchTerm"
+              (keyup)="applyFilter($event)"
+              type="text"
+              class="input-field form-control"
+              placeholder="Buscar cliente..."
+            />
+            <span class="input-highlight"></span>
+          </div>
+        </div>
+
+        <div class="col-2 col-md-6 col-lg-8">
+          <div class="d-flex justify-content-md-end">
+            <button
+              class="btn btn-primary"
+              (click)="openCreateCustomerDialog()"
+              matTooltipPosition="left">
+              <i class="fa-solid fa-plus btn-icon"></i>
+              <span class="btn-text">Nuevo Cliente</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="card-title mb-0 fw-semibold">Lista de Clientes</h5>
+        </div>
+        <div class="card-body p-0">
+          <h6 *ngIf="noResults" class="text-center py-4 text-muted">
+            No hay datos de clientes
+          </h6>
+          <div class="table-responsive" *ngIf="!noResults">
+
+            <table
+              mat-table
+              [dataSource]="dataCustomer"
+              class="w-100"
+            >
+              <ng-container matColumnDef="identification">
+                <th mat-header-cell *matHeaderCellDef>C&eacute;dula</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.cedula }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                <td mat-cell *matCellDef="let element">{{ element.nombre }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="surname">
+                <th mat-header-cell *matHeaderCellDef>Apellido</th>
+                <td mat-cell *matCellDef="let element">{{ element.apellido }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="phone_number">
+                <th mat-header-cell *matHeaderCellDef>Tel&eacute;fono</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.telefono ? element.telefono : '0999999999' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef>Email</th>
+                <td mat-cell *matCellDef="let element">{{ element.email }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef>Acciones</th>
+                <td
+                  mat-cell
+                  *matCellDef="let element; let i = index"
+                  class="text-center"
+                >
+                  <a
+                    class="pointer mx-2"
+                    matTooltip="Editar"
+                    (click)="openEditDialog(element, element.id)"
+                    style="color: #1878b0"
+                  >
+                    <i class="fa-regular fa-pen-to-square"></i>
+                  </a>
+                  <a
+                    class="pointer mx-2"
+                    matTooltip="Eliminar"
+                    (click)="openDeleteDialog(element.id)"
+                    style="color: #ff5237"
+                  >
+                    <i class="fa-regular fa-trash-can"></i>
+                  </a>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </div>
+
+          <mat-paginator
+            *ngIf="!noResults"
+            [pageSizeOptions]="[7]"
+            showFirstLastButtons
+            [ngStyle]="{ display: listCustomer.length > 0 ? 'block' : 'none' }"
+            class="custom-paginator"
+          ></mat-paginator>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,174 @@
+<div class="container-fluid" [ngClass]="{'scrollable-content': !isDesktop}">
+    <div class="row mt-3">
+      <h3 class="text-center"> {{accion}} Producto </h3>
+      <div class="d-flex flex-row mt-4">
+        <div class="col-lg-12 mb-4" >
+            <form [formGroup]="productForm">
+                <div class="container">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="nombre" class="form-label">Nombre Producto</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('nombre')?.invalid && productForm.get('nombre')?.touched"
+                        id="nombre"
+                        formControlName="nombre"
+                        placeholder="Nombre Producto"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('nombre')?.invalid && productForm.get('nombre')?.touched">
+                        El nombre del producto es requerido
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="descripcion" class="form-label">Descripci&oacute;n</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('descripcion')?.invalid && productForm.get('descripcion')?.touched"
+                        id="descripcion"
+                        formControlName="descripcion"
+                        placeholder="Descripción"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('descripcion')?.invalid && productForm.get('descripcion')?.touched">
+                        La descripción es requerida
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3" *ngIf="btn === 'Editar'">
+                      <label for="nameCategory" class="form-label">Categor&iacute;a</label>
+                      <input type="text" class="form-control" id="nameCategory" [disabled]="true" [value]="categorySelected" placeholder="Categoria" autocomplete="off">
+                    </div>
+                    <div class="col-md-6 mb-3" *ngIf="btn !== 'Editar'">
+                      <label for="categoria_id" class="form-label">Categor&iacute;a</label>
+                      <select
+                        class="form-select"
+                        [class.is-invalid]="productForm.get('categoria_id')?.invalid && productForm.get('categoria_id')?.touched"
+                        aria-label="Seleccionar categoría"
+                        formControlName="categoria_id"
+                        required>
+                        <option [value]="null" selected>Categor&iacute;a</option>
+                        <option *ngFor="let category of categoryList" [value]="category.id">
+                          {{ category.nombre }}
+                        </option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="productForm.get('categoria_id')?.invalid && productForm.get('categoria_id')?.touched">
+                        Debe seleccionar una categoría
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label for="precio" class="form-label">Precio</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('precio')?.invalid && productForm.get('precio')?.touched"
+                        id="precio"
+                        formControlName="precio"
+                        placeholder="Precio"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('precio')?.invalid && productForm.get('precio')?.touched">
+                        El precio es requerido y debe ser mayor a 0
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label for="tiempo_preparacion" class="form-label">Minutos Preparaci&oacute;n</label>
+                      <input
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('tiempo_preparacion')?.invalid && productForm.get('tiempo_preparacion')?.touched"
+                        id="tiempo_preparacion"
+                        formControlName="tiempo_preparacion"
+                        placeholder="Tiempo de Preparación"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('tiempo_preparacion')?.invalid && productForm.get('tiempo_preparacion')?.touched">
+                        El tiempo de preparación es requerido y debe ser mayor a 0
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label for="stock_actual" class="form-label">Stock Actual</label>
+                      <input
+                        type="number"
+                        min="0"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('stock_actual')?.invalid && productForm.get('stock_actual')?.touched"
+                        id="stock_actual"
+                        formControlName="stock_actual"
+                        placeholder="Stock Actual"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('stock_actual')?.invalid && productForm.get('stock_actual')?.touched">
+                        El stock actual es requerido
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label for="stock_minimo" class="form-label">Stock M&iacute;nimo</label>
+                      <input
+                        type="number"
+                        min="0"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('stock_minimo')?.invalid && productForm.get('stock_minimo')?.touched"
+                        id="stock_minimo"
+                        formControlName="stock_minimo"
+                        placeholder="Stock Mínimo"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('stock_minimo')?.invalid && productForm.get('stock_minimo')?.touched">
+                        El stock mínimo es requerido
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label for="imagen_url" class="form-label">URL de Imagen</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        [class.is-invalid]="productForm.get('imagen_url')?.invalid && productForm.get('imagen_url')?.touched"
+                        id="imagen_url"
+                        formControlName="imagen_url"
+                        placeholder="https://example.com/imagen.jpg"
+                        autocomplete="off"
+                        required>
+                      <div class="invalid-feedback" *ngIf="productForm.get('imagen_url')?.invalid && productForm.get('imagen_url')?.touched">
+                        La URL de la imagen es requerida
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label for="disponible" class="form-label">Disponible</label>
+                      <select class="form-select" id="disponible" formControlName="disponible" required>
+                        <option [value]="true">Disponible</option>
+                        <option [value]="false">No disponible</option>
+                      </select>
+                    </div>
+
+                    <div class="col-12 mb-3 text-center mt-3">
+                      <div class="row">
+                        <div class="col-6" *ngIf="btn !== 'Actualizar'">
+                          <button class="btn btn-primary w-100" (click)="saveProduct()"> {{btn}} </button>
+                        </div>
+                        <div class="col-6" *ngIf="btn === 'Actualizar'">
+                          <button class="btn btn-primary w-100" (click)="updateProduct()"> {{btn}} </button>
+                        </div>
+                        <div class="col-6">
+                          <button class="btn btn-danger w-100" (click)="cancelar()"> Cancelar </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+        </div>
+      </div>
+    </div>
+</div>

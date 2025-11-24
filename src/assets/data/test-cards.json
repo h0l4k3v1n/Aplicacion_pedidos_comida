@@ -1,0 +1,48 @@
+[
+  {
+    "number": "4111111111111111",
+    "cardHolder": "JUAN PEREZ",
+    "expiryMonth": "12",
+    "expiryYear": "2027",
+    "cvv": "123",
+    "brand": "Visa",
+    "success": true
+  },
+  {
+    "number": "5500000000000004",
+    "cardHolder": "MARIA LOPEZ",
+    "expiryMonth": "06",
+    "expiryYear": "2026",
+    "cvv": "456",
+    "brand": "Mastercard",
+    "success": true
+  },
+  {
+    "number": "4532015112830366",
+    "cardHolder": "PEDRO GARCIA",
+    "expiryMonth": "03",
+    "expiryYear": "2028",
+    "cvv": "789",
+    "brand": "Visa",
+    "success": true
+  },
+  {
+    "number": "4000000000000002",
+    "cardHolder": "ANA MARTINEZ",
+    "expiryMonth": "09",
+    "expiryYear": "2025",
+    "cvv": "321",
+    "brand": "Visa",
+    "success": false,
+    "errorMessage": "Tarjeta declinada - Fondos insuficientes"
+  },
+  {
+    "number": "5555555555554444",
+    "cardHolder": "CARLOS RODRIGUEZ",
+    "expiryMonth": "11",
+    "expiryYear": "2029",
+    "cvv": "654",
+    "brand": "Mastercard",
+    "success": true
+  }
+]

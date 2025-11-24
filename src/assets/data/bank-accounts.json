@@ -1,0 +1,29 @@
+[
+  {
+    "banco": "Banco Guayaquil",
+    "tipoCuenta": "Corriente",
+    "numeroCuenta": "0123456789",
+    "titular": "FOOD ORDER APP S.A.",
+    "ruc": "1234567890001",
+    "email": "pagos@foodorder.com",
+    "logo": "guayaquil"
+  },
+  {
+    "banco": "Banco del Pacífico",
+    "tipoCuenta": "Ahorros",
+    "numeroCuenta": "9876543210",
+    "titular": "FOOD ORDER APP S.A.",
+    "ruc": "1234567890001",
+    "email": "transferencias@foodorder.com",
+    "logo": "pacifico"
+  },
+  {
+    "banco": "Banco Bolivariano",
+    "tipoCuenta": "Corriente",
+    "numeroCuenta": "1122334455",
+    "titular": "FOOD ORDER APP S.A.",
+    "ruc": "1234567890001",
+    "email": "cuentas@foodorder.com",
+    "logo": "bolivariano"
+  }
+]

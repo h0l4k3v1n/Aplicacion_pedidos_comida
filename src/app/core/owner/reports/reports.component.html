@@ -1,0 +1,253 @@
+<div class="reports-container">
+  <app-sidebar
+    [isOpen]="sidebarOpen"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-closed]="!sidebarOpen"
+    (toggleChange)="onSidebarToggle($event)">
+  </app-sidebar>
+  <div
+    class="sidebar-overlay"
+    [class.overlay-visible]="sidebarOpen"
+    (click)="toggleSidebar()"
+  ></div>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <div class="page-header mb-4">
+        <button
+          class="btn btn-outline-secondary d-lg-none mb-3 mobile-menu-btn"
+          (click)="toggleSidebar()"
+        >
+          ☰
+        </button>
+        <h1 class="page-title fw-bold mb-2">Reportes</h1>
+        <p class="page-subtitle text-muted">Genera y descarga reportes del restaurante</p>
+      </div>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="card-title mb-0 fw-semibold">Configuración del Reporte</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-semibold">Tipo de Reporte</label>
+              <select
+                class="form-select"
+                [(ngModel)]="selectedReport"
+                (ngModelChange)="onReportTypeChange()"  >
+                <option value="">-- Selecionar --</option>
+                <option *ngFor="let type of reportTypes" [value]="type.value">
+                  {{ type.label }}
+                </option>
+              </select>
+              <small class="text-muted d-block mt-2">
+                {{ getSelectedReportType()?.description }}
+              </small>
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-semibold">Fecha de Inicio</label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="startDate">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label fw-semibold">Fecha de Fin</label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="endDate">
+            </div>
+          </div>
+          <div class="d-flex gap-3 mt-4">
+            <button
+              class="btn btn-primary"
+              (click)="generateReport()"
+              [disabled]="loading"
+              [matTooltip]="!isDesktop ? 'Generar Reporte' : ''"
+              matTooltipPosition="above">
+              <span *ngIf="!loading">
+                <i class="fa-solid fa-chart-line btn-icon"></i>
+                <span class="btn-text">Generar Reporte</span>
+              </span>
+              <span *ngIf="loading">
+                <span class="spinner-border spinner-border-sm btn-icon"></span>
+                <span class="btn-text">Generando...</span>
+              </span>
+            </button>
+            <button
+              class="btn btn-success"
+              (click)="downloadPDF()"
+              [disabled]="!reportData || loading"
+              [matTooltip]="!isDesktop ? 'Descargar PDF' : ''"
+              matTooltipPosition="above">
+              <i class="fa-solid fa-file-pdf btn-icon"></i>
+              <span class="btn-text">Descargar PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm" *ngIf="reportData">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="card-title mb-0 fw-semibold">Resultados del Reporte</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="selectedReport === 'sales' && reportData.summary">
+            <div class="row g-4 mb-4">
+              <div class="col-md-4">
+                <div class="stat-card">
+                  <div class="stat-icon bg-primary-light">
+                    <i class="fa-solid fa-shopping-cart"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 class="stat-value">{{ reportData.summary.totalOrders || 0 }}</h3>
+                    <p class="stat-label">Total Pedidos</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stat-card">
+                  <div class="stat-icon bg-success-light">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 class="stat-value">${{ (reportData.summary.totalRevenue || 0).toFixed(2) }}</h3>
+                    <p class="stat-label">Ingresos Totales</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stat-card">
+                  <div class="stat-icon bg-info-light">
+                    <i class="fa-solid fa-chart-bar"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 class="stat-value">${{ (reportData.summary.averageOrderValue || 0).toFixed(2) }}</h3>
+                    <p class="stat-label">Promedio por Pedido</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="selectedReport === 'products' && isArray(reportData)">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Precio</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of reportData">
+                    <td>{{ item.nombre }}</td>
+                    <td>{{ item.categoria.nombre || 'N/A' }}</td>
+                    <td class="text-end">{{ item.stock_actual == null ? 0 : item.stock_actual }}</td>
+                    <td class="text-end">${{ (item.precio == null ? 0 : item.precio).toFixed(2) }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="item.stats.stockStatus == 'OK' ? 'bg-success' : 'bg-secondary'">
+                        {{ item.stats.stockStatus == 'OK' ? 'Activo' : 'Inactivo' }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div *ngIf="selectedReport === 'customers' && isArray(reportData)">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th class="text-end">Total Pedidos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of reportData">
+                    <td>{{ item.nombre }}</td>
+                    <td>{{ item.apellido }}</td>
+                    <td>{{ item.email }}</td>
+                    <td>{{ item.telefono }}</td>
+                    <td class="text-end">{{ item.totalOrders || 0 }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div *ngIf="selectedReport === 'payments' && reportData.summary">
+            <div class="row g-4 mb-4" *ngIf="reportData.summary">
+              <div class="col-md-6">
+                <div class="stat-card">
+                  <div class="stat-icon bg-primary-light">
+                    <i class="fa-solid fa-credit-card"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 class="stat-value">{{ reportData.summary.totalPayments || 0 }}</h3>
+                    <p class="stat-label">Total Pagos</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="stat-card">
+                  <div class="stat-icon bg-success-light">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h3 class="stat-value">${{ (reportData.summary.totalAmount || 0).toFixed(2) }}</h3>
+                    <p class="stat-label">Monto Total</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="reportData.payments && reportData.payments.length > 0">
+              <h6 class="fw-semibold mb-3">Detalle de Pagos</h6>
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>ID</th>
+                      <th>Método</th>
+                      <th class="text-end">Monto</th>
+                      <th>Estado</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of reportData.payments">
+                      <td>{{ item.id || 'N/A' }}</td>
+                      <td>{{ item.method || 'N/A' }}</td>
+                      <td class="text-end text-success fw-semibold">
+                        ${{ (item.amount || 0).toFixed(2) }}
+                      </td>
+                      <td>
+                        <span class="badge bg-success">{{ item.status || 'N/A' }}</span>
+                      </td>
+                      <td>{{ item.date | date:'dd/MM/yyyy' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!reportData || (isArray(reportData) && reportData.length === 0)"
+               class="text-center py-5 text-muted">
+            <i class="fa-solid fa-inbox fa-3x mb-3"></i>
+            <p>No hay datos disponibles para el período seleccionado</p>
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm" *ngIf="!reportData && !loading">
+        <div class="card-body text-center py-5">
+          <i class="fa-solid fa-chart-pie fa-4x text-muted mb-4"></i>
+          <h5 class="text-muted">Seleccione un tipo de reporte y haga clic en "Generar Reporte"</h5>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

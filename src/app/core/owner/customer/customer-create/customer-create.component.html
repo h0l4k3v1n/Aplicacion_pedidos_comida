@@ -1,0 +1,189 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2 class="dialog-title">
+      <i class="fa-solid fa-user-plus me-2"></i>
+      {{ accion }} Cliente
+    </h2>
+    <button class="close-btn" (click)="onCancel()" type="button">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <form [formGroup]="customerForm">
+    <div class="dialog-body">
+      <div class="section-title">
+        <i class="fa-solid fa-id-card me-2"></i>
+        Información Personal
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label required">Cédula</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="cedula"
+            id="cedula"
+            placeholder="Ej: 1234567890"
+            maxlength="10"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/(\..*)\./g, '$1');"
+            [class.is-invalid]="
+              customerForm.get('cedula')?.invalid &&
+              (customerForm.get('cedula')?.touched ||
+                customerForm.get('cedula')?.dirty)
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              customerForm.get('cedula')?.invalid &&
+              (customerForm.get('cedula')?.touched ||
+                customerForm.get('cedula')?.dirty)
+            "
+          >
+            La cédula es requerida (10 dígitos)
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required">Nombre</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="nombre"
+            id="nombre"
+            placeholder="Ej: Juan"
+            oninput="this.value = this.value.replace(/[^A-Za-zñÑáéíóúÁÉÍÓÚ\s ]/g, '').replace(/(\..*)\./g, '$1');"
+            [class.is-invalid]="
+              customerForm.get('nombre')?.invalid &&
+              (customerForm.get('nombre')?.touched ||
+                customerForm.get('nombre')?.dirty)
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              customerForm.get('nombre')?.invalid &&
+              (customerForm.get('nombre')?.touched ||
+                customerForm.get('nombre')?.dirty)
+            "
+          >
+            El nombre es requerido
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required">Apellido</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="apellido"
+            id="apellido"
+            placeholder="Ej: Pérez"
+            oninput="this.value = this.value.replace(/[^A-Za-zñÑáéíóúÁÉÍÓÚ\s ]/g, '').replace(/(\..*)\./g, '$1');"
+            [class.is-invalid]="
+              customerForm.get('apellido')?.invalid &&
+              (customerForm.get('apellido')?.touched ||
+                customerForm.get('apellido')?.dirty)
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              customerForm.get('apellido')?.invalid &&
+              (customerForm.get('apellido')?.touched ||
+                customerForm.get('apellido')?.dirty)
+            "
+          >
+            El apellido es requerido
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required">Teléfono</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="telefono"
+            id="telefono"
+            placeholder="Ej: 0987654321"
+            maxlength="10"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/(\..*)\./g, '$1');"
+            [class.is-invalid]="
+              customerForm.get('telefono')?.invalid &&
+              (customerForm.get('telefono')?.touched ||
+                customerForm.get('telefono')?.dirty)
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              customerForm.get('telefono')?.invalid &&
+              (customerForm.get('telefono')?.touched ||
+                customerForm.get('telefono')?.dirty)
+            "
+          >
+            <span *ngIf="customerForm.get('telefono')?.errors?.['required']">El teléfono es requerido</span>
+            <span *ngIf="customerForm.get('telefono')?.errors?.['minlength']">El teléfono debe tener 10 dígitos</span>
+            <span *ngIf="customerForm.get('telefono')?.errors?.['forbiddenPhone']">Número no permitido (090, 091, 092, 0999999949)</span>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label required">Email</label>
+          <input
+            type="email"
+            class="form-control"
+            formControlName="email"
+            id="email"
+            placeholder="Ej: ejemplo@correo.com"
+            [class.is-invalid]="
+              customerForm.get('email')?.invalid &&
+              (customerForm.get('email')?.touched ||
+                customerForm.get('email')?.dirty)
+            "
+          />
+          <div
+            class="text-danger small mt-1"
+            *ngIf="
+              customerForm.get('email')?.invalid &&
+              (customerForm.get('email')?.touched ||
+                customerForm.get('email')?.dirty)
+            "
+          >
+            <span *ngIf="customerForm.get('email')?.errors?.['required']"
+              >El email es requerido</span
+            >
+            <span *ngIf="customerForm.get('email')?.errors?.['email']"
+              >Ingresa un email válido</span
+            >
+            <span *ngIf="customerForm.get('email')?.errors?.['pattern']"
+              >Dominios permitidos: Gmail, Yahoo, Outlook, Hotmail, AOL, iCloud, ProtonMail, Zoho, Mail, Yandex, Microsoft, Apple, Amazon, Google, Facebook, IBM, Oracle, Intel, Salesforce, Twitter, AT&T, Verizon, Comcast, SBCGlobal, BTInternet, VirginMedia, Orange, Telefónica, Harvard, MIT, Stanford, Oxford, Cambridge, UN, WHO, Red Cross</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+       <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i
+          class="fa-solid me-2"
+        ></i>
+        Cerrar
+      </button>
+      <button
+        *ngIf="btn !== 'Actualizar'"
+        type="button"
+        class="btn btn-primary"
+        (click)="saveCustomer()"
+        [disabled]="customerForm.invalid"
+      >
+        <i class="fa-solid fa-check me-2"></i>
+        {{ btn }}
+      </button>
+      <button
+        *ngIf="btn === 'Actualizar'"
+        type="button"
+        class="btn btn-primary"
+        (click)="updateCustomer()"
+      >
+        <i class="fa-solid fa-check me-2"></i>
+        {{ btn }}
+      </button>
+    </div>
+  </form>
+</div>

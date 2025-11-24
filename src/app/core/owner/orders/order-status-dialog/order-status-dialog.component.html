@@ -1,0 +1,94 @@
+<div class="status-dialog-container">
+  <div class="dialog-header">
+    <div class="header-content">
+      <i class="fa-solid fa-pen-to-square header-icon"></i>
+      <div>
+        <h2 class="dialog-title">Cambiar Estado del Pedido</h2>
+        <p class="dialog-subtitle">{{ order.numero_orden }}</p>
+      </div>
+    </div>
+    <button type="button" class="close-button" (click)="onCancel()" aria-label="Cerrar">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <form [formGroup]="statusForm" (ngSubmit)="onSubmit()">
+    <div class="dialog-body">
+      <div class="current-status-card">
+        <div class="status-label">Estado Actual:</div>
+        <div class="status-badge" [style.background-color]="getEstadoInfo(currentStatus).color">
+          <i class="fa-solid" [ngClass]="getEstadoInfo(currentStatus).icon"></i>
+          <span>{{ getEstadoInfo(currentStatus).label }}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="estado" class="form-label">
+          <i class="fa-solid fa-circle-dot me-2"></i>
+          Nuevo Estado <span class="text-danger">*</span>
+        </label>
+        <div class="status-options">
+          <div
+            *ngFor="let estado of estados"
+            class="status-option"
+            [class.selected]="statusForm.get('estado')?.value === estado.value"
+            [class.disabled]="estado.value === currentStatus"
+            (click)="estado.value !== currentStatus && statusForm.patchValue({ estado: estado.value })"
+          >
+            <div class="status-option-content">
+              <div class="status-icon" [style.background-color]="estado.color">
+                <i class="fa-solid" [ngClass]="estado.icon"></i>
+              </div>
+              <div class="status-info">
+                <div class="status-name">{{ estado.label }}</div>
+                <div class="status-value">{{ estado.value }}</div>
+              </div>
+            </div>
+            <div class="status-check" *ngIf="statusForm.get('estado')?.value === estado.value">
+              <i class="fa-solid fa-check"></i>
+            </div>
+          </div>
+        </div>
+        <div class="form-error" *ngIf="statusForm.get('estado')?.invalid && statusForm.get('estado')?.touched">
+          El estado es requerido
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="notas" class="form-label">
+          <i class="fa-regular fa-note-sticky me-2"></i>
+          Notas (Opcional)
+        </label>
+        <textarea
+          id="notas"
+          formControlName="notas"
+          class="form-control"
+          rows="3"
+          placeholder="Agrega notas adicionales sobre el cambio de estado..."
+        ></textarea>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="onCancel()"
+        [disabled]="loading"
+      >
+        <i class="fa-solid fa-xmark me-2"></i>
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="statusForm.invalid || loading || statusForm.get('estado')?.value === currentStatus"
+      >
+        <span *ngIf="!loading">
+          <i class="fa-solid fa-check me-2"></i>
+          Actualizar Estado
+        </span>
+        <span *ngIf="loading">
+          <i class="fa-solid fa-spinner fa-spin me-2"></i>
+          Actualizando...
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

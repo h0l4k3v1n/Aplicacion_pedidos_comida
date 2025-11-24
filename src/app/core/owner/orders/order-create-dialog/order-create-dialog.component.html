@@ -1,0 +1,387 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2 class="dialog-title">
+      <i
+        class="fa-solid me-2"
+        [class.fa-eye]="isEditMode"
+        [class.fa-cart-plus]="!isEditMode"
+      ></i>
+      {{ isEditMode ? "Pedido #" + orderNumber : "Nuevo Pedido" }}
+    </h2>
+    <button class="close-btn" (click)="onCancel()" type="button">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
+    <div class="dialog-body">
+      <div class="section-title" *ngIf="!isEditMode && isOwnerOrAdmin">
+        <i class="fa-solid fa-user me-2"></i>
+        Información del Cliente
+      </div>
+      <div class="row g-3" *ngIf="!isEditMode && isOwnerOrAdmin">
+        <div class="col-md-12">
+          <label class="form-label required">Buscar Cliente</label>
+          <div class="autocomplete-wrapper position-relative">
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="searchText"
+              [ngModelOptions]="{standalone: true}"
+              (input)="onSearchChange()"
+              (focus)="showDropdown = true"
+              placeholder="Buscar por cédula, nombre o apellido..."
+              [class.is-invalid]="
+                orderForm.get('usuario_id')?.invalid &&
+                orderForm.get('usuario_id')?.touched
+              "
+            />
+            <i class="bi bi-search position-absolute" style="right: 10px; top: 50%; transform: translateY(-50%);"></i>
+            <div
+              class="autocomplete-dropdown list-group position-absolute w-100 shadow-sm"
+              style="max-height: 250px; overflow-y: auto; z-index: 1000;"
+              *ngIf="showDropdown && filteredCustomers.length > 0"
+            >
+              <button
+                type="button"
+                class="list-group-item list-group-item-action d-flex align-items-center"
+                *ngFor="let cliente of filteredCustomers"
+                (click)="selectCustomer(cliente)"
+              >
+                <i class="bi bi-person-circle me-2"></i>
+                <div>
+                  <div class="fw-bold">{{ cliente.nombre }} {{ cliente.apellido }}</div>
+                  <small class="text-muted">CI: {{ cliente.cedula }}</small>
+                </div>
+              </button>
+            </div>
+            <div
+              class="autocomplete-dropdown list-group position-absolute w-100 shadow-sm"
+              *ngIf="showDropdown && filteredCustomers.length === 0 && searchText"
+            >
+              <div class="list-group-item text-muted">
+                No se encontraron clientes
+              </div>
+            </div>
+          </div>
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="
+              orderForm.get('usuario_id')?.invalid &&
+              orderForm.get('usuario_id')?.touched
+            "
+          >
+            Debe seleccionar un cliente
+          </div>
+        </div>
+        <div class="col-md-12">
+          <label class="form-label required">Teléfono de Contacto</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="telefono_contacto"
+            placeholder="Ej: 0987654321"
+          />
+        </div>
+      </div>
+      <div class="section-title" [class.mt-4]="!isEditMode && isOwnerOrAdmin">
+        <i class="fa-solid fa-circle-info me-2"></i>
+        Información General
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label required">Mesa</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="mesa"
+            placeholder="Ej: 5"
+            [class.is-invalid]="
+              orderForm.get('mesa')?.invalid && orderForm.get('mesa')?.touched
+            "
+            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/(\..*)\./g, '$1');
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              orderForm.get('mesa')?.invalid && orderForm.get('mesa')?.touched
+            "
+          >
+            La mesa es requerida
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label required">Método de Pago</label>
+          <select
+            class="form-select"
+            formControlName="metodo_pago_preferido"
+            [class.is-invalid]="
+              orderForm.get('metodo_pago_preferido')?.invalid &&
+              orderForm.get('metodo_pago_preferido')?.touched
+            "
+          >
+            <option value="" disabled>Seleccione un método</option>
+            <option
+              *ngFor="let method of paymentMethods"
+              [value]="method.value"
+            >
+              {{ method.label }}
+            </option>
+          </select>
+          <div
+            class="invalid-feedback"
+            *ngIf="
+              orderForm.get('metodo_pago_preferido')?.invalid &&
+              orderForm.get('metodo_pago_preferido')?.touched
+            "
+          >
+            El método de pago es requerido
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Fecha de Entrega Programada</label>
+          <input
+            type="date"
+            class="form-control"
+            formControlName="fecha_entrega_programada"
+            [min]="minDate"
+          />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notas del Cliente</label>
+          <textarea
+            class="form-control"
+            formControlName="notas_cliente"
+            rows="2"
+            placeholder="Ej: Sin cebolla, por favor"
+            oninput="this.value = this.value.replace(/[^A-Za-zñÑáéíóúÁÉÍÓÚ\s ]/g, '').replace(/(\..*)\.\g, '$1');"
+          ></textarea>
+        </div>
+
+        <!-- Código de Descuento -->
+        <div class="col-md-6" *ngIf="!isEditMode">
+          <label class="form-label">Código de Descuento</label>
+          <div class="input-group">
+            <input
+              type="text"
+              class="form-control"
+              formControlName="codigo_descuento"
+              placeholder="Ej: VERANO2024"
+              [class.is-valid]="appliedPromotion"
+              [class.is-invalid]="discountError"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              (click)="validateDiscountCode()"
+              [disabled]="validatingCode || !orderForm.get('codigo_descuento')?.value"
+            >
+              <i
+                class="fa-solid"
+                [class.fa-spinner]="validatingCode"
+                [class.fa-spin]="validatingCode"
+                [class.fa-check]="!validatingCode && appliedPromotion"
+                [class.fa-tag]="!validatingCode && !appliedPromotion"
+              ></i>
+              {{ validatingCode ? 'Validando...' : (appliedPromotion ? 'Aplicado' : 'Aplicar') }}
+            </button>
+          </div>
+          <div class="valid-feedback d-block" *ngIf="appliedPromotion">
+            <i class="fa-solid fa-check-circle me-1"></i>
+            {{ appliedPromotion.nombre }} - {{ appliedPromotion.valor }}% de descuento
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="discountError">
+            <i class="fa-solid fa-exclamation-circle me-1"></i>
+            {{ discountError }}
+          </div>
+        </div>
+
+        <!-- Checkbox IVA (Solo para ADMIN) -->
+        <div class="col-md-6" *ngIf="!isEditMode && isAdmin">
+          <label class="form-label d-block">Opciones de Facturación</label>
+          <div class="form-check form-switch">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="aplicarIva"
+              formControlName="aplicar_iva"
+              (change)="onIvaChange()"
+            />
+            <label class="form-check-label" for="aplicarIva">
+              <i class="fa-solid fa-receipt me-2"></i>
+              Aplicar IVA (15%)
+            </label>
+          </div>
+          <small class="text-muted" *ngIf="orderForm.get('aplicar_iva')?.value">
+            Se añadirá el 15% de IVA al total
+          </small>
+        </div>
+      </div>
+      <div class="section-title mt-4">
+        <i class="fa-solid fa-utensils me-2"></i>
+        Productos del Pedido
+      </div>
+      <div formArrayName="items">
+        <div
+          *ngFor="let item of items.controls; let i = index"
+          [formGroupName]="i"
+          class="item-card mb-3"
+        >
+          <div class="item-header">
+            <span class="item-number">Producto {{ i + 1 }}</span>
+            <button
+              *ngIf="!isEditMode"
+              type="button"
+              class="btn-remove-item"
+              (click)="removeItem(i)"
+              [disabled]="items.length === 1"
+            >
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label required">Producto</label>
+              <select
+                class="form-select"
+                formControlName="producto_id"
+                (change)="onProductChange(i)"
+                [class.is-invalid]="
+                  item.get('producto_id')?.invalid &&
+                  item.get('producto_id')?.touched
+                "
+              >
+                <option value="" disabled>Seleccione un producto</option>
+                <option *ngFor="let product of products" [value]="product.id">
+                  {{ product.nombre }} - ${{
+                    product.precio | number : "1.2-2"
+                  }}
+                </option>
+              </select>
+              <div
+                class="invalid-feedback"
+                *ngIf="
+                  item.get('producto_id')?.invalid &&
+                  item.get('producto_id')?.touched
+                "
+              >
+                El producto es requerido
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label required">Cantidad</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="cantidad"
+                min="1"
+                (change)="onQuantityChange()"
+                [class.is-invalid]="
+                  item.get('cantidad')?.invalid && item.get('cantidad')?.touched
+                "
+              />
+              <div
+                class="invalid-feedback"
+                *ngIf="
+                  item.get('cantidad')?.invalid && item.get('cantidad')?.touched
+                "
+              >
+                Cantidad inválida
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Precio Unitario</label>
+              <input
+                type="text"
+                class="form-control"
+                [value]="
+                  '$' + (item.get('precio_unitario')?.value | number : '1.2-2')
+                "
+                readonly
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notas del Producto</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="notas_item"
+                placeholder="'Ej: Término medio'"
+                oninput="this.value = this.value.replace(/[^A-Za-zñÑáéíóúÁÉÍÓÚ\s ]/g, '').replace(/(\..*)\./g, '$1');"
+              />
+            </div>
+            <div class="col-12">
+              <div class="item-subtotal">
+                <span class="subtotal-label">Subtotal:</span>
+                <span class="subtotal-value">
+                  ${{
+                    (item.get("cantidad")?.value || 0) *
+                      (item.get("precio_unitario")?.value || 0)
+                      | number : "1.2-2"
+                  }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button
+        *ngIf="!isEditMode"
+        type="button"
+        class="btn btn-outline-primary btn-add-item"
+        (click)="addItem()"
+      >
+        <i class="fa-solid fa-plus me-2"></i>
+        Agregar Otro Producto
+      </button>
+      <div class="order-total-section">
+        <div class="total-row" *ngIf="appliedPromotion || orderForm.get('aplicar_iva')?.value">
+          <span class="total-label">Subtotal:</span>
+          <span class="total-amount">${{ calculateTotal() | number : "1.2-2" }}</span>
+        </div>
+        <div class="total-row discount-row" *ngIf="appliedPromotion">
+          <span class="total-label">
+            <i class="fa-solid fa-tag me-2"></i>
+            Descuento ({{ appliedPromotion.valor }}%):
+          </span>
+          <span class="discount-amount">-${{ calculateDiscount() | number : "1.2-2" }}</span>
+        </div>
+        <div class="total-row" *ngIf="orderForm.get('aplicar_iva')?.value">
+          <span class="total-label">
+            <i class="fa-solid fa-receipt me-2"></i>
+            IVA (15%):
+          </span>
+          <span class="total-amount">${{ calculateIVA() | number : "1.2-2" }}</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">{{ (appliedPromotion || orderForm.get('aplicar_iva')?.value) ? 'Total a Pagar:' : 'Total del Pedido:' }}</span>
+          <span class="total-amount">${{ getFinalTotal() | number : "1.2-2" }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i
+          class="fa-solid me-2"
+          [class.fa-xmark]="!isEditMode"
+          [class.fa-times]="isEditMode"
+        ></i>
+        {{ isEditMode ? "Cerrar" : "Cancelar" }}
+      </button>
+      <button
+        *ngIf="!isEditMode"
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="submitting || orderForm.invalid"
+      >
+        <i
+          class="fa-solid me-2"
+          [class.fa-spinner]="submitting"
+          [class.fa-spin]="submitting"
+          [class.fa-check]="!submitting"
+        ></i>
+        {{ submitting ? "Creando..." : "Crear Pedido" }}
+      </button>
+    </div>
+  </form>
+</div>

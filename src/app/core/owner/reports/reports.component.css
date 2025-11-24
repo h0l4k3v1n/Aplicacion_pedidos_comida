@@ -1,0 +1,556 @@
+/* ============================================
+   Reports Container - Flex Layout
+   ============================================ */
+.reports-container {
+  display: flex;
+  min-height: 100vh;
+  height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--body-bg-color);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================================
+   Sidebar Styles - Responsive width
+   ============================================ */
+app-sidebar {
+  flex: 0 0 250px;
+  width: 250px;
+  transition: flex-basis 0.3s ease, width 0.3s ease;
+  z-index: 1050;
+}
+
+/* Desktop - Sidebar collapsed */
+@media (min-width: 992px) {
+  app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* Estado colapsado del sidebar */
+  app-sidebar.sidebar-closed {
+    flex: 0 0 70px;
+    width: 70px;
+  }
+}
+
+/* Mobile sidebar - hidden by default */
+@media (max-width: 991.98px) {
+  app-sidebar {
+    position: fixed;
+    left: -250px;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  }
+
+  app-sidebar.sidebar-open {
+    left: 0;
+  }
+}
+
+/* ============================================
+   Main Content - Takes remaining space
+   ============================================ */
+.main-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--body-bg-color);
+  transition: all 0.3s ease;
+  -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+}
+
+.content-wrapper {
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  transition: padding 0.3s ease;
+  overflow-x: hidden;
+  min-height: min-content;
+}
+
+/* Desktop: Ajuste dinámico del contenido según el estado del sidebar */
+@media (min-width: 992px) {
+  .content-wrapper {
+    max-width: 1400px;
+    padding: 2rem;
+    margin: 0 auto; /* Centrado horizontal */
+  }
+
+  /* Sidebar colapsado - más espacio */
+  app-sidebar.sidebar-closed ~ .main-content .content-wrapper {
+    max-width: 1600px;
+    padding: 2rem 3rem;
+    margin: 0 auto; /* Centrado horizontal */
+  }
+}
+
+/* Mobile overlay */
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.overlay-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+@media (min-width: 992px) {
+  .sidebar-overlay {
+    display: none !important;
+  }
+}
+
+/* ============================================
+   Page Header Styles
+   ============================================ */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-title {
+  color: var(--text-color);
+  font-weight: 700;
+  font-size: 2rem;
+}
+
+.page-subtitle {
+  font-size: 1rem;
+  color: #6c757d;
+}
+
+.mobile-menu-btn {
+  border-radius: 8px;
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+.pointer {
+  cursor: pointer;
+}
+.btn-color {
+  background-color: #ff5237;
+}
+
+.btn-closed {
+  background-color: #ff5237;
+  border-radius: 15px;
+  color: white !important;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background-color: var(--green);
+  border-color: var(--green);
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--light-green);
+  border-color: var(--light-green);
+}
+
+.btn-success {
+  background-color: #10b981;
+  border-color: #10b981;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.btn-success:hover {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+/* Estilos para botones en móvil - Solo iconos */
+@media (max-width: 768px) {
+  .btn .btn-text {
+    display: none;
+  }
+
+  .btn .btn-icon {
+    margin: 0 !important;
+  }
+
+  .btn {
+    min-width: 44px;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* Estilos para botones en desktop - Icono + Texto */
+@media (min-width: 769px) {
+  .btn .btn-text {
+    display: inline;
+  }
+
+  .btn .btn-icon {
+    margin-right: 0.5rem;
+  }
+}
+
+/* ============================================
+   Card Styles
+   ============================================ */
+.card {
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ============================================
+   Input Styles
+   ============================================ */
+.input-container {
+  position: relative;
+  width: 100%;
+}
+
+.input-field {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.input-field:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 0.2rem rgba(24, 194, 156, 0.25);
+}
+
+.input-highlight {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background-color: var(--green);
+  transition: all 0.3s ease;
+}
+
+.input-field:focus + .input-highlight {
+  width: 100%;
+}
+
+/* ============================================
+   Table Styles
+   ============================================ */
+.table-responsive {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+  border-radius: 0 0 12px 12px;
+  max-width: 100%;
+  width: 100%;
+}
+
+.table {
+  width: 100%;
+  max-width: 100%;
+  background: white;
+  table-layout: auto;
+}
+
+mat-header-row {
+  background-color: #f8f9fa;
+  font-weight: 600;
+}
+
+mat-row {
+  transition: background-color 0.2s;
+}
+
+mat-row:hover {
+  background-color: #f8f9fa;
+}
+
+mat-cell,
+mat-header-cell {
+  padding: 1rem;
+  font-size: 0.875rem;
+}
+
+mat-header-cell {
+  color: var(--text-color);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.custom-paginator {
+  background: white;
+  border-top: 1px solid #e9ecef;
+  border-radius: 0 0 12px 12px;
+}
+
+/* Action Icons */
+mat-cell a {
+  transition: all 0.2s;
+  font-size: 1.125rem;
+}
+
+mat-cell a:hover {
+  transform: scale(1.2);
+}
+
+/* ============================================
+   Responsive Design
+   ============================================ */
+
+/* Tablets and below */
+@media (max-width: 991.98px) {
+  .content-wrapper {
+    padding: 1.25rem;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Mobile devices */
+@media (max-width: 767.98px) {
+  .content-wrapper {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.875rem;
+  }
+
+  /* Stack buttons on mobile */
+  .row .d-flex.justify-content-md-end {
+    justify-content: stretch !important;
+  }
+
+  .row .d-flex.justify-content-md-end .btn {
+    width: 100%;
+  }
+
+  /* Table adjustments for mobile */
+  .table-responsive {
+    border-radius: 0;
+  }
+
+  mat-cell,
+  mat-header-cell {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  mat-header-cell {
+    font-size: 0.6875rem;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 575.98px) {
+  .content-wrapper {
+    padding: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.25rem;
+  }
+
+  mat-cell,
+  mat-header-cell {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  mat-cell a {
+    font-size: 1rem;
+  }
+}
+
+/* Large screens optimization */
+@media (min-width: 1200px) {
+  .content-wrapper {
+    max-width: 1500px;
+    padding: 2.5rem 3rem;
+    margin: 0 auto; /* Centrado horizontal */
+  }
+
+  app-sidebar:not(.sidebar-closed) ~ .main-content .content-wrapper {
+    max-width: 1500px;
+    padding: 2.5rem 3rem;
+  }
+
+  app-sidebar.sidebar-closed ~ .main-content .content-wrapper {
+    max-width: 1700px;
+    padding: 2.5rem 4rem;
+  }
+}
+
+/* Extra large screens */
+@media (min-width: 1400px) {
+  .content-wrapper {
+    max-width: 1600px;
+    padding: 2.5rem 4rem;
+    margin: 0 auto; /* Centrado horizontal */
+  }
+
+  app-sidebar:not(.sidebar-closed) ~ .main-content .content-wrapper {
+    max-width: 1600px;
+    padding: 2.5rem 4rem;
+  }
+
+  app-sidebar.sidebar-closed ~ .main-content .content-wrapper {
+    max-width: 1800px;
+    padding: 2.5rem 5rem;
+  }
+}
+
+/* ============================================
+   Accessibility
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus states for keyboard navigation */
+.btn:focus,
+mat-row:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+  app-sidebar,
+  .sidebar-overlay,
+  .mobile-menu-btn,
+  .btn,
+  mat-paginator {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  .card {
+    break-inside: avoid;
+  }
+}
+
+/* ============================================
+   Report Statistics Cards
+   ============================================ */
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.bg-primary-light {
+  background-color: #e7f1ff;
+  color: #0d6efd;
+}
+
+.bg-success-light {
+  background-color: #d4edda;
+  color: #198754;
+}
+
+.bg-info-light {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: #6c757d;
+  margin: 0.25rem 0 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Additional table styles */
+.table-hover tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.table thead.table-light {
+  background-color: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+}

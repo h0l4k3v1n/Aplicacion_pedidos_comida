@@ -1,0 +1,244 @@
+/*reset*/
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/*Font Awesome Icons*/
+@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css");
+
+/*css variables*/
+:root {
+  --body-bg-color:#f8f9fa;
+  --green: #10b981;
+  --light-green: #6ee7b7;
+  --light-grey: #e5e7eb;
+  --text-color: #1f2937;
+  --primary-blue: #0ea5e9;
+  --primary-blue-dark: #0891b2;
+  --warning-yellow: #fbbf24;
+  --warning-orange: #f59e0b;
+  --success-green: #10b981;
+  --purple: #7c3aed;
+}
+
+/*body and html*/
+html {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--body-bg-color);
+  color: var(--text-color);
+  font-family: "Poppins", sans-serif;
+  position: relative;
+}
+
+.is-invalid {
+  border-color: #dc3545;
+}
+
+.invalid-feedback {
+  color: #dc3545;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+/* Prevenir scroll horizontal global */
+#root,
+.app-root,
+app-root {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: block;
+}
+
+/* Router outlet */
+router-outlet {
+  display: none;
+}
+
+router-outlet ~ * {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Prevenir overflow de Bootstrap containers */
+.container,
+.container-fluid {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.row {
+  margin-left: 0;
+  margin-right: 0;
+  max-width: 100%;
+}
+
+/* Asegurar que las columnas no causen overflow */
+[class*="col-"] {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.input-container {
+  position: relative;
+}
+
+.input-field {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+  border: none;
+  border-bottom: 2px solid #ccc;
+  outline: none;
+  background-color: transparent;
+}
+
+.input-highlight {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background-color: #007bff;
+  transition: all 0.3s ease;
+}
+
+.input-field:focus + .input-highlight {
+  width: 100%;
+}
+
+/* ============================================
+   Material Dialog Styles
+   ============================================ */
+
+/* Backdrop personalizado */
+.custom-backdrop {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: blur(4px);
+}
+
+/* Contenedor del diálogo centrado */
+.centered-dialog .mat-mdc-dialog-container,
+.centered-dialog .mat-dialog-container {
+  position: relative !important;
+  border-radius: 16px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2),
+    0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12) !important;
+  max-height: none !important;
+}
+
+/* Asegurar que el diálogo esté centrado en la pantalla */
+.mat-mdc-dialog-container,
+.mat-dialog-container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Override para centrar el contenido del diálogo */
+.cdk-overlay-pane {
+  position: fixed !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: auto !important;
+  max-height: none !important;
+}
+
+/* Centrar diálogos en viewport */
+.cdk-global-overlay-wrapper {
+  display: flex !important;
+  position: fixed !important;
+  align-items: center !important;
+  justify-content: center !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 1000 !important;
+  pointer-events: none !important;
+}
+
+/* Asegurar que el backdrop cubra toda la pantalla */
+.cdk-overlay-backdrop {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 999 !important;
+}
+
+/* Responsive para diálogos en mobile */
+@media (max-width: 768px) {
+  .centered-dialog .mat-mdc-dialog-container,
+  .centered-dialog .mat-dialog-container {
+    border-radius: 12px !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* Fix para Material Dialog Container - Prevenir capas múltiples */
+.mat-mdc-dialog-container .mdc-dialog__container {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: auto !important;
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  display: block !important;
+  position: relative !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  background: white !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+/* Asegurar que el overlay tenga la posición correcta */
+.cdk-overlay-pane.centered-dialog {
+  position: fixed !important;
+}
+
+/* Evitar que los focus traps interfieran */
+.cdk-visually-hidden {
+  display: none !important;
+}
+
+/* Asegurar z-index correcto */
+.cdk-overlay-container {
+  position: fixed !important;
+  z-index: 1000 !important;
+  pointer-events: none !important;
+}
+
+.cdk-overlay-container .cdk-overlay-backdrop {
+  pointer-events: auto !important;
+}
+
+.cdk-overlay-container .cdk-overlay-pane {
+  pointer-events: auto !important;
+}

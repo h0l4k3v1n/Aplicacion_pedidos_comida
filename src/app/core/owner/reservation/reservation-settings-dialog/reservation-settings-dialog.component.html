@@ -1,0 +1,85 @@
+<div class="settings-dialog-container">
+  <div class="dialog-header">
+    <h2 class="dialog-title">
+      <i class="fa-solid fa-gear me-2"></i>
+      Configuración de Reservas
+    </h2>
+    <button class="close-btn" (click)="onCancel()" type="button">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="settingsForm">
+    <div class="dialog-body">
+      <div class="info-box mb-4">
+        <i class="fa-solid fa-circle-info me-2"></i>
+        <p class="mb-0">
+          Establece el número máximo de reservas que se pueden crear por día.
+          <span *ngIf="currentLimit > 0" class="text-primary fw-bold">
+            Límite actual: {{ currentLimit }} reservas/día
+          </span>
+          <span *ngIf="currentLimit === 0" class="text-muted">
+            (Sin límite configurado)
+          </span>
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">
+          <i class="fa-solid fa-calendar-check me-2"></i>
+          Máximo de Reservas por Día
+        </label>
+        <input
+          type="number"
+          class="form-control"
+          formControlName="maxReservationsPerDay"
+          placeholder="Ej: 50"
+          min="1"
+          max="1000"
+          [class.is-invalid]="
+            settingsForm.get('maxReservationsPerDay')?.invalid &&
+            (settingsForm.get('maxReservationsPerDay')?.touched ||
+              settingsForm.get('maxReservationsPerDay')?.dirty)
+          "
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            settingsForm.get('maxReservationsPerDay')?.invalid &&
+            (settingsForm.get('maxReservationsPerDay')?.touched ||
+              settingsForm.get('maxReservationsPerDay')?.dirty)
+          "
+        >
+          <span *ngIf="settingsForm.get('maxReservationsPerDay')?.errors?.['required']">
+            Este campo es obligatorio
+          </span>
+          <span *ngIf="settingsForm.get('maxReservationsPerDay')?.errors?.['min']">
+            El valor mínimo es 1
+          </span>
+          <span *ngIf="settingsForm.get('maxReservationsPerDay')?.errors?.['max']">
+            El valor máximo es 1000
+          </span>
+        </div>
+        <small class="form-text text-muted">
+          Las reservas del día actual no podrán exceder este límite
+        </small>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        <i class="fa-solid fa-xmark me-2"></i>
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveSettings()"
+        [disabled]="settingsForm.invalid"
+      >
+        <i class="fa-solid fa-check me-2"></i>
+        Guardar Configuración
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,61 @@
+<div class="container-fluid">
+  <div class="row mt-3">
+    <h3 class="text-center">Gestión de Categorías</h3>
+    <div class="d-flex flex-row mt-4">
+      <div class="col-lg-12 mb-4">
+        <div class="container">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <div class="alert alert-info d-flex align-items-center" role="alert">
+                <i class="fa-solid fa-circle-info me-2"></i>
+                <span>Lista de todas las categorías disponibles. Puedes eliminar las que ya no necesites.</span>
+              </div>
+            </div>
+
+            <div class="col-12 mb-3" *ngIf="loading">
+              <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2 text-muted">Cargando categorías...</p>
+              </div>
+            </div>
+
+            <div class="col-12 mb-3" *ngIf="!loading && categoryList.length === 0">
+              <div class="text-center py-4">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="mt-2 text-muted">No hay categorías registradas</p>
+              </div>
+            </div>
+
+            <div class="col-12 mb-3" *ngIf="!loading && categoryList.length > 0">
+              <div class="list-group">
+                <div class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let category of categoryList">
+                  <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-tag text-primary me-3"></i>
+                    <span class="fw-semibold">{{ category.nombre }}</span>
+                  </div>
+                  <button
+                    class="btn btn-danger btn-sm"
+                    (click)="openDeleteDialog(category.id, category.nombre)"
+                    [disabled]="loading"
+                    title="Eliminar categoría"
+                  >
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 mb-3 text-center mt-3">
+              <button type="button" class="btn btn-secondary w-100" (click)="onCancel()">
+                <i class="fa-solid fa-xmark me-2"></i>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,202 @@
+<div class="promotion-list-container">
+  <app-sidebar
+    [isOpen]="sidebarOpen"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-closed]="!sidebarOpen"
+    (toggleChange)="onSidebarToggle($event)"
+  >
+  </app-sidebar>
+  <div
+    class="sidebar-overlay"
+    [class.overlay-visible]="sidebarOpen"
+    (click)="toggleSidebar()"
+  ></div>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <div class="page-header mb-4">
+        <button
+          class="btn btn-outline-secondary d-lg-none mb-3 mobile-menu-btn"
+          (click)="toggleSidebar()"
+        >
+          ☰
+        </button>
+        <h1 class="page-title fw-bold mb-2">Promociones</h1>
+        <p class="page-subtitle text-muted">
+          Gestiona las promociones y descuentos de tu negocio
+        </p>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-8">
+          <div class="input-container">
+            <input
+              [(ngModel)]="searchTerm"
+              (keyup)="applyFilter($event)"
+              type="text"
+              class="input-field form-control"
+              placeholder="Buscar promociones..."
+            />
+            <span class="input-highlight"></span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="d-flex justify-content-md-end">
+            <button
+              class="btn btn-success w-100 w-md-auto"
+              (click)="openCreatePromotionDialog()"
+            >
+              <i class="fa-solid fa-plus me-2"></i>
+              Nueva Promoción
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="promotion-tabs mb-4">
+        <button
+          *ngFor="let tab of tabs"
+          class="tab-button"
+          [class.active]="activeTab === tab.id"
+          (click)="setActiveTab(tab.id)"
+        >
+          {{ tab.label }} <span class="badge">{{ tab.count }}</span>
+        </button>
+      </div>
+      <div *ngIf="noResults" class="empty-state">
+        <div class="empty-state-content">
+          <i class="fa-solid fa-tag empty-icon"></i>
+          <h3 class="empty-title">No se encontraron promociones</h3>
+          <p class="empty-text">
+            {{
+              searchTerm
+                ? "No hay promociones que coincidan con tu búsqueda"
+                : "Aún no has creado ninguna promoción. ¡Crea tu primera promoción para atraer más clientes!"
+            }}
+          </p>
+          <button
+            *ngIf="!searchTerm"
+            class="btn btn-success btn-lg mt-3"
+            (click)="openCreatePromotionDialog()"
+          >
+            <i class="fa-solid fa-plus me-2"></i>
+            Crear Primera Promoción
+          </button>
+        </div>
+      </div>
+      <div *ngIf="!noResults" class="promotions-grid">
+        <div class="row g-4">
+          <div
+            class="col-12 col-md-6 col-xl-4"
+            *ngFor="let promotion of filteredPromotions"
+          >
+            <div
+              class="promotion-card"
+              [class]="getPromotionStatusClass(promotion)"
+            >
+              <div class="promotion-image">
+                <img
+                  [src]="'https://blog.chazki.com/hubfs/img-blog-descuentos-irresistibles.png'"
+                  [alt]="promotion.titulo"
+                  onerror="this.src='assets/icono/icono-login.png'"
+                />
+                <span
+                  class="promotion-badge"
+                  [class]="getPromotionStatusClass(promotion)"
+                >
+                  {{ getPromotionStatus(promotion) }}
+                </span>
+              </div>
+              <div class="promotion-card-body">
+                <h3 class="promotion-title">{{ promotion.titulo }}</h3>
+                <p class="promotion-description">{{ promotion.descripcion }}</p>
+                <div class="promotion-details">
+                  <div class="detail-item">
+                    <span class="detail-icon">{{
+                      getPromotionTypeIcon(promotion.tipo)
+                    }}</span>
+                    <div class="detail-content">
+                      <span class="detail-label">{{
+                        promotion.tipo === "porcentaje" ? "Descuento" : "Valor"
+                      }}</span>
+                      <span class="detail-value">
+                        {{
+                          promotion.tipo === "porcentaje"
+                            ? promotion.valor + "%"
+                            : "$" + promotion.valor
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">🎟️</span>
+                    <div class="detail-content">
+                      <span class="detail-label">Código</span>
+                      <span class="detail-value">{{ promotion.codigo }}</span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">📅</span>
+                    <div class="detail-content">
+                      <span class="detail-label">Vigencia</span>
+                      <span class="detail-value">
+                        {{ promotion.fecha_inicio | date : "dd/MM/yyyy" }} -
+                        {{ promotion.fecha_fin | date : "dd/MM/yyyy" }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-icon">👥</span>
+                    <div class="detail-content">
+                      <span class="detail-label">Usos</span>
+                      <span class="detail-value"
+                        >{{ promotion.uso_actual }} /
+                        {{ promotion.uso_maximo }}</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="usage-progress">
+                  <div class="progress">
+                    <div
+                      class="progress-bar"
+                      [style.width.%]="getPromotionProgress(promotion)"
+                      [class.bg-success]="getPromotionProgress(promotion) < 70"
+                      [class.bg-warning]="
+                        getPromotionProgress(promotion) >= 70 &&
+                        getPromotionProgress(promotion) < 90
+                      "
+                      [class.bg-danger]="getPromotionProgress(promotion) >= 90"
+                    ></div>
+                  </div>
+                </div>
+                <div class="promotion-actions">
+                  <button
+                    class="btn btn-outline-primary btn-sm"
+                    (click)="openEditDialog(promotion, promotion.id)"
+                  >
+                    <i class="fa-regular fa-pen-to-square me-1"></i>
+                    Ver detalles
+                  </button>
+                  <div class="action-buttons">
+                    <button
+                      class="btn-icon-action"
+                      (click)="openEditDialog(promotion, promotion.id)"
+                      title="Editar"
+                    >
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button
+                      class="btn-icon-action text-danger"
+                      (click)="openDeleteDialog(promotion.id)"
+                      title="Eliminar"
+                    >
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

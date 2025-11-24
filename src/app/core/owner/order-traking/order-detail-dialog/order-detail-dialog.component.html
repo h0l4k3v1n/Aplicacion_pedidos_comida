@@ -1,0 +1,215 @@
+<div class="order-detail-container">
+  <app-sidebar
+    [isOpen]="sidebarOpen"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-closed]="!sidebarOpen"
+    (toggleChange)="onSidebarToggle($event)"
+  >
+  </app-sidebar>
+  <div
+    class="sidebar-overlay"
+    [class.overlay-visible]="sidebarOpen"
+    (click)="toggleSidebar()"
+  ></div>
+  <main class="main-content">
+    <div class="content-wrapper">
+      <header>
+        <div class="page-header mb-4">
+          <button
+            class="btn btn-outline-secondary d-lg-none mb-3 mobile-menu-btn"
+            (click)="toggleSidebar()"
+          >
+            ☰
+          </button>
+          <button
+            type="button"
+            class="back-button"
+            aria-label="Volver atrás"
+            tabindex="0"
+            (click)="closeDialog()"
+          >
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <h1 id="order-title" class="order-title">{{ order.numero_orden }}</h1>
+          <p id="order-subtitle" class="order-subtitle">
+            Seguimiento en tiempo real
+          </p>
+        </div>
+        <div class="status-container">
+          <span
+            class="status-badge status-preparing"
+            [attr.aria-label]="'Estado: ' + order.estado"
+          >
+            {{ order.estado }}
+          </span>
+        </div>
+      </header>
+      <body>
+        <div class="main-layout">
+          <div class="left-panel">
+            <div class="status-section">
+              <h2 class="section-title">Estado del Pedido</h2>
+              <div class="status-timeline">
+                <div
+                  class="timeline-item"
+                  *ngFor="let item of order.history_status"
+                  [class.completed]="true"
+                >
+                  <div class="timeline-icon">
+                    <i [class]="getStatusIcon(item.estado_nuevo)"></i>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-header">
+                      <h3 class="status-title">{{ item.estado_nuevo }}</h3>
+                      <span class="status-time">{{ item.fecha_cambio | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    </div>
+                    <p class="status-location" *ngIf="item.usuario">
+                      Actualizado por: {{ item.usuario.nombre }} {{ item.usuario.apellido }}
+                    </p>
+                    <p class="status-location" *ngIf="item.notas">{{ item.notas }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <section class="order-details-section">
+              <h2 class="section-title">
+                <i class="fas fa-receipt" aria-hidden="true"></i>
+                Detalles del Pedido
+              </h2>
+              <div class="order-items-list" role="list">
+                <div
+                  class="item-row"
+                  *ngFor="let item of order.items"
+                  role="listitem"
+                >
+                  <div class="item-info">
+                    <h4 class="item-name">{{ item.producto_nombre }}</h4>
+                    <p class="item-quantity">Cantidad: {{ item.cantidad }}</p>
+                  </div>
+                  <div class="item-price">
+                    ${{ item.subtotal }}
+                  </div>
+                </div>
+                <div class="order-summary">
+                  <div class="summary-row">
+                    <span class="summary-label">Subtotal</span>
+                    <span class="summary-amount">${{ order.subtotal }}</span>
+                  </div>
+                  <div class="summary-row">
+                    <span class="summary-label">Impuestos</span>
+                    <span class="summary-amount">${{ order.impuestos }}</span>
+                  </div>
+                  <div class="summary-row" *ngIf="order.descuento !== '0.00'">
+                    <span class="summary-label">Descuento</span>
+                    <span class="summary-amount">-${{ order.descuento }}</span>
+                  </div>
+                  <div class="summary-row total-row">
+                    <span class="total-label">Total</span>
+                    <span class="total-amount">${{ order.total }}</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <aside class="right-panel">
+            <section class="info-card">
+              <h3 class="card-title">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                Información de Entrega
+              </h3>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-utensils"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Tipo de Entrega</span>
+                  <span class="info-value">{{ order.tipo_entrega }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-chair"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Mesa</span>
+                  <span class="info-value">{{ order.mesa }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-clock"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Fecha Pedido</span>
+                  <span class="info-value">{{ order.fecha_pedido | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Entrega Programada</span>
+                  <span class="info-value">{{ order.fecha_entrega_programada | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+              <div class="info-item" *ngIf="order.fecha_entrega">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Fecha Entrega</span>
+                  <span class="info-value">{{ order.fecha_entrega | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Tiempo Estimado</span>
+                  <span class="info-value">{{ order.tiempo_estimado }} min</span>
+                </div>
+              </div>
+            </section>
+            <section class="info-card">
+              <h3 class="card-title">
+                <i class="fas fa-credit-card" aria-hidden="true"></i>
+                Información de Pago
+              </h3>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Método de Pago</span>
+                  <span class="info-value">{{ order.metodo_pago_preferido }}</span>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon-container" aria-hidden="true">
+                  <i class="fas fa-receipt"></i>
+                </div>
+                <div class="info-content">
+                  <span class="info-label">Estado de Pago</span>
+                  <span class="info-value">{{ order.estado_pago }}</span>
+                </div>
+              </div>
+            </section>
+            <section class="info-card" *ngIf="order.notas_cliente">
+              <h3 class="card-title">
+                <i class="fas fa-sticky-note" aria-hidden="true"></i>
+                Notas del Cliente
+              </h3>
+              <div class="info-item">
+                <div class="info-content">
+                  <p class="info-value">{{ order.notas_cliente }}</p>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </body>
+    </div>
+  </main>
+</div>
